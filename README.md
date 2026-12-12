@@ -1,34 +1,33 @@
-# Polynomial Formal Verification of Parallel Prefix Adders
+# PFV_BDD_SCA
 
-BDD–SCA co-verification of 16-bit **Kogge–Stone (KSA)**, **Brent–Kung (BKA)** and **Sklansky (SA)** adders, built on CUDD.
+Polynomial Formal Verification of Parallel Prefix Adders (Kogge-Stone, Brent-Kung, Sklansky) using BDD-V, SCA-V and BSCV (BDD-SCA Co-Verification).
 
-**Idea:** cut the adder at `g` and `p`, prove every carry with BDDs (`c_k ≡ g_{k-1} ∨ (p_{k-1} ∧ c_{k-1})`), then let SCA check the arithmetic with those proofs as rewriting rules. The SCA stage always needs exactly `5n − 1` terms, whatever the topology.
+## Key results
 
-## Run
+| | |
+|---|---|
+| SCA stage size (BSCV) | exactly 5n - 1 terms, any topology |
+| SCA-V | aborts at 32 bits |
+| BSCV | verifies all cases up to 64 bits |
+| BDD nodes, BSCV vs BDD-V | 2.4x to 2.6x fewer |
+| Faults decided (417, 16-bit) | BDD-V 100%, BSCV 90%, SCA-V 44% |
 
-```bash
-bash RUN.SH            # 16-bit, all three adders
-bash RUN.SH 32 BKA     # width, then KSA / BKA / SA / ALL
-```
+## Figures
 
-Files: `ADDERS.CPP`, `RUN.SH`. Output: terminal summary, `RESULTS.HTML`, and a Verilog netlist per adder.
+### Three-stage partition
+![Partition of parallel prefix adder on three stages](IMAGES/FIG%2001.png)
 
-## Results (n = 16)
+### Prefix carry networks (n = 16)
+![KSA, BKA and SA carry networks](IMAGES/FIG%2002.png)
 
-All three adders verified by BDD-V and BSCV, carries c1–c16.
+### BSCV architecture
+![BSCV architecture](IMAGES/FIG%2003.png)
 
-![Circuit structure](BTP_RESEARCH/1.png)
+### Scalability
+![SCA peak terms, BDD peak nodes, BSCV peak nodes](IMAGES/FIG%2004.png)
 
-![BDD-V](BTP_RESEARCH/2.png)
+### Polynomial size during backward rewriting (BKA-16)
+![Polynomial size during backward rewriting of the 16-bit BKA](IMAGES/FIG%2005.png)
 
-![SCA-V](BTP_RESEARCH/3.png)
-
-![BSCV](BTP_RESEARCH/4.png)
-
-## Takeaways
-
-- Plain SCA peaks at ~1.5–2.0 × 10⁵ terms; BSCV never exceeds 79.
-- BSCV needs fewer BDD nodes and a lower cost bound than plain BDD-V for every adder.
-- BKA and SA are cheapest; KSA costs the most because of its operator count and wire span.
-
-**Author:** Hilay Patel (EE23B066), IIT Tirupati · **Guide:** Vikram Kumar Pudi
+### Single-gate faults decided
+![Share of single-gate faults decided by each verifier](IMAGES/FIG%2006.png)
